@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OTD</title>
+  <meta name="theme-color" content="#1e6bff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="OTD">
+  <link rel="apple-touch-icon" href="icon-192.jpg">
+  <link rel="icon" type="image/jpeg" href="icon-192.jpg">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('icon-512.jpg') center/cover no-repeat;
+      filter: brightness(0.25) contrast(1.2);
+      z-index: 0;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 0%, #000 75%);
+      z-index: 1;
+    }
+    .content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 20px;
+    }
+    .logo {
+      width: 160px;
+      height: 160px;
+      border-radius: 32px;
+      object-fit: cover;
+      border: 3px solid #3d8bff;
+      box-shadow: 0 0 60px rgba(40,120,255,0.7), 0 0 120px rgba(0,80,255,0.3);
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #3d8bff;
+      text-shadow: 0 0 20px #1e6bff, 0 0 40px #0044ff;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 14px;
+      letter-spacing: 4px;
+      color: #8fc1ff;
+      margin-bottom: 36px;
+      text-transform: uppercase;
+    }
+    button {
+      background: linear-gradient(180deg, #5aa0ff, #1e6bff);
+      color: #fff;
+      border: none;
+      padding: 18px 48px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(40,120,255,0.6);
+      transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.95); }
+    #installBtn {
+      display: none;
+      margin: 14px auto 0;
+      background: transparent;
+      color: #5aa0ff;
+      border: 2px solid #3d8bff;
+      box-shadow: none;
+      padding: 14px 36px;
+      font-size: 15px;
+    }
+    .hint {
+      margin-top: 48px;
+      font-size: 12px;
+      color: #888;
+      max-width: 260px;
+      line-height: 1.6;
+    }
+    .hint b { color: #8fc1ff; }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="content">
+    <img class="logo" src="icon-512.jpg" alt="OTD">
+    <h1>OTD</h1>
+    <div class="subtitle">Mining Operations</div>
+    <button id="openBtn">MASUK APLIKASI</button><br>
+    <button id="installBtn">📲 PASANG DI HP</button>
+    <div class="hint" id="hint">
+      Untuk install di HP:<br>
+      Menu browser (⋮) → <b>Tambahkan ke layar utama</b>
+    </div>
+  </div>
+  <script>
+    const APP_URL = "https://script.google.com/macros/s/AKfycbw48u92uEmK4TfPPILz147pRF2iqgKhvtINMXnjv_AclAwoY-_Hxvpjh7LXSY-Xqk8gIQ/exec";
+    document.getElementById('openBtn').onclick = () => {
+      window.location.href = APP_URL;
+    };
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      setTimeout(() => window.location.href = APP_URL, 600);
+    }
+    // Tombol install otomatis (Android / Chrome / Edge)
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    };
+    window.addEventListener('appinstalled', () => { installBtn.style.display = 'none'; });
+
+    // Petunjuk khusus iPhone/iPad (Safari tidak punya tombol install otomatis)
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      document.getElementById('hint').innerHTML =
+        'Untuk install di iPhone (pakai Safari):<br>Tekan tombol <b>Bagikan</b> (□↑) → <b>Tambah ke Layar Utama</b>';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>
