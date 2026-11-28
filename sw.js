@@ -1,4 +1,4 @@
-const CACHE = 'otd-v3';
+const CACHE = 'otd-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.jpg', './icon-512.jpg'];
 
 self.addEventListener('install', e => {
@@ -14,9 +14,16 @@ self.addEventListener('activate', e => {
   );
 });
 
+// Network-first: selalu ambil versi terbaru, pakai cache hanya saat offline
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request))
+    fetch(e.request)
+      .then(r => {
+        const copy = r.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return r;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
